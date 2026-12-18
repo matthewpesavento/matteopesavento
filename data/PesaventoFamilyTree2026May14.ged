@@ -5373,8 +5373,8 @@ Butcher
 
 
 0 @I500431@ INDI
-1 NAME DouglasJ /Gonot/
-2 GIVN DouglasJ
+1 NAME Douglas J /Gonot/
+2 GIVN Douglas J
 2 SURN Gonot
 1 SEX M
 1 BIRT
@@ -5384,6 +5384,7 @@ Butcher
 1 FAMC @F500209@
 1 FAMS @F500222@
 1 FAMS @F500223@
+
 
 
 
