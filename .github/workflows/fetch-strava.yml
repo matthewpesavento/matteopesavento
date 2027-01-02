@@ -3,7 +3,13 @@ name: Fetch Strava Data
 on:
   schedule:
     - cron: '59 4 * * *'   # 11:59 PM EST = 04:59 UTC
-  workflow_dispatch:         # allows manual trigger
+  workflow_dispatch:     # allows manual trigger
+    inputs:
+      auth_code:
+        description: 'Strava authorization code (activity:read_all); leave empty for a normal fetch'
+        required: false
+        type: string
+        default: ''
 
 jobs:
   fetch:
@@ -15,20 +21,21 @@ jobs:
         with:
           python-version: '3.12'
 
-      - run: pip install requests
+      - run: pip install requests cryptography
 
       - name: Fetch and save Strava data
         env:
           STRAVA_CLIENT_ID: ${{ secrets.STRAVA_CLIENT_ID }}
           STRAVA_CLIENT_SECRET: ${{ secrets.STRAVA_CLIENT_SECRET }}
           STRAVA_REFRESH_TOKEN: ${{ secrets.STRAVA_REFRESH_TOKEN }}
+          AUTH_CODE: ${{ inputs.auth_code }}
         run: python scripts/fetch_strava.py
 
       - name: Commit data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data/strava.json data/streams/
+          git add data/strava.json data/streams/ data/strava_refresh_token.enc 2>/dev/null || git add data/strava.json data/streams/
           git commit -m "chore: update Strava data" || echo "No changes to commit"
           git pull --rebase origin main
           git push
